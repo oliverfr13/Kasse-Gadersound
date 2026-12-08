@@ -114,6 +114,8 @@
   .change.neg .back b, .change.neg .back span { color: var(--danger); }
   .primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 14px; padding: 18px; font-size: 20px; font-weight: 700; }
   .primary:disabled { opacity: .4; }
+  .primary.payout { background: #8a5a12; }
+  .change .payout-info { font-size: 13px; color: var(--muted); }
   .secondary { background: #faf9f6; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
 
   /* Einstellungen / Statistik */
@@ -248,7 +250,7 @@
       <div class="row-actions">
         <button class="secondary" id="addProdBtn">+ Produkt hinzufügen</button>
       </div>
-      <p class="hint">„Pfand €“ wird bei jedem Stück automatisch dazugerechnet (0 = kein Pfand). Negative Preise sind erlaubt, z. B. für „Pfand zurück −1,00“. Die Reihenfolge der Kategorien folgt der Reihenfolge in der Liste (mit ↑ ↓ verschieben).</p>
+      <p class="hint">„Pfand €“ wird bei jedem Stück automatisch dazugerechnet (0 = kein Pfand). Negative Preise sind erlaubt, z. B. für „Pfand zurück −1,00“. Die Kategorien erscheinen in der Kasse immer in dieser Reihenfolge: Essen, Süßspeisen, Alkoholische Getränke, Nichtalkoholische Getränke, Merchandise, Pfand. Leere Kategorien werden nicht angezeigt. Innerhalb einer Kategorie bestimmt die Reihenfolge in der Liste (↑ ↓) die Anordnung.</p>
     </div>
 
     <div class="card">
@@ -342,16 +344,36 @@
     set(k, v) { try { localStorage.setItem('fk_' + k, JSON.stringify(v)); } catch (e) { console.warn('Speichern nicht möglich', e); } }
   };
 
+  // Feste Kategorien in der Reihenfolge, in der sie in der Kasse und auf dem Bon erscheinen
+  const CAT_ALK = 'Alkoholische Getränke', CAT_SOFT = 'Nichtalkoholische Getränke';
+  const CATEGORIES = ['Essen', 'Süßspeisen', CAT_ALK, CAT_SOFT, 'Merchandise', 'Pfand'];
+  const DRINK_CATS = [CAT_ALK, CAT_SOFT];
+  // Unbekannte (ältere, selbst eingetippte) Kategorien kommen direkt vor „Pfand“
+  const catRank = c => { const i = CATEGORIES.indexOf(c); return i < 0 ? CATEGORIES.length - 1.5 : i; };
+
   const DEFAULT_PRODUCTS = [
-    { id: 'p1', name: 'Pommes',        cat: 'Essen',    price: 4.00, color: '#d08a10' },
-    { id: 'p2', name: 'Bratwurst',     cat: 'Essen',    price: 4.50, color: '#b5461f' },
-    { id: 'p3', name: 'Burger',        cat: 'Essen',    price: 7.50, color: '#8c3b1a' },
-    { id: 'p4', name: 'Veggie-Burger', cat: 'Essen',    price: 7.50, color: '#4f7a28' },
-    { id: 'p5', name: 'Cola',          cat: 'Getränke', price: 3.00, deposit: 1, color: '#7a1f1f' },
-    { id: 'p6', name: 'Wasser',        cat: 'Getränke', price: 2.50, deposit: 1, color: '#2a6f97' },
-    { id: 'p7', name: 'Bier',          cat: 'Getränke', price: 4.00, deposit: 1, color: '#b08a1e' },
-    { id: 'p9', name: 'Pfand zurück',  cat: 'Pfand',    price: -1.00, color: '#3a3a40' },
+    { id: 'p1', name: 'Pommes',        cat: 'Essen',  price: 4.00, color: '#d08a10' },
+    { id: 'p2', name: 'Bratwurst',     cat: 'Essen',  price: 4.50, color: '#b5461f' },
+    { id: 'p3', name: 'Burger',        cat: 'Essen',  price: 7.50, color: '#8c3b1a' },
+    { id: 'p4', name: 'Veggie-Burger', cat: 'Essen',  price: 7.50, color: '#4f7a28' },
+    { id: 'p7', name: 'Bier',          cat: CAT_ALK,  price: 4.00, deposit: 1, color: '#b08a1e' },
+    { id: 'p5', name: 'Cola',          cat: CAT_SOFT, price: 3.00, deposit: 1, color: '#7a1f1f' },
+    { id: 'p6', name: 'Wasser',        cat: CAT_SOFT, price: 2.50, deposit: 1, color: '#2a6f97' },
+    { id: 'p9', name: 'Pfand zurück',  cat: 'Pfand',  price: -1.00, color: '#3a3a40' },
   ];
+
+  // Alte Kategorie „Getränke“ aufteilen: anhand des Namens alkoholisch / nichtalkoholisch erraten
+  const ALK_WORDS = /bier|pils|weizen|radler|helles|wein|sekt|prosecco|spritz|aperol|hugo|cocktail|longdrink|schnaps|shot|likör|gin|wodka|vodka|rum\b|whisk|tequila|korn|jägermeister|cidre|cider|alkohol/i;
+  function migrateCats(list) {
+    let changed = false;
+    list.forEach(p => {
+      if (p.cat === 'Getränke') {
+        p.cat = /alkoholfrei|0,0|0\.0/i.test(p.name) ? CAT_SOFT : ALK_WORDS.test(p.name) ? CAT_ALK : CAT_SOFT;
+        changed = true;
+      }
+    });
+    return changed;
+  }
   const DEFAULT_SETTINGS = { name: 'Musikfestival', footer: 'Bon am Grill abgeben – Danke!', width: 58, font: 'm', copies: 1, showPrices: 1, cash: 1, prefix: '', pin: '', headLogo: 1, btnScale: 100 };
   const BON_LOGO = "data:image/png;base64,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";
 
@@ -365,6 +387,7 @@
     products.forEach(p => { if (p.deposit === undefined && p.cat === 'Getränke') p.deposit = 1; });
     LS.set('products', products); LS.set('depositMigrated', true);
   }
+  if (migrateCats(products)) LS.set('products', products);
   const dep = p => Number(p.deposit) || 0;
 
   let cart = {};          // id -> qty
@@ -374,12 +397,16 @@
   const eur = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const byId = id => products.find(p => p.id === id);
-  const cats = () => [...new Set(products.map(p => p.cat || 'Sonstiges'))];
+  // Produkte nach Kategorie-Reihenfolge sortiert (innerhalb einer Kategorie bleibt die Reihenfolge der Liste)
+  const sortedProducts = () => products.slice().sort((a, b) => catRank(a.cat || 'Sonstiges') - catRank(b.cat || 'Sonstiges'));
+  const cats = () => [...new Set(sortedProducts().map(p => p.cat || 'Sonstiges'))];
 
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); }
 
   // ---------- Kassenkennung ----------
-  const fmtNo = o => (o.prefix ? o.prefix + '-' : '') + o.no;
+  // Reine Pfand-Rückgaben (kind: 'pfand') haben keine Bonnummer
+  const isPfandOnly = o => o.kind === 'pfand';
+  const fmtNo = o => isPfandOnly(o) ? 'Pfand' : (o.prefix ? o.prefix + '-' : '') + o.no;
 
   // ---------- PIN ----------
   let settingsUnlocked = false;
@@ -428,7 +455,7 @@
 
   // ---------- Kasse ----------
   function cartLines() {
-    const lines = products.filter(p => cart[p.id]).map(p => ({ id: p.id, name: p.name, cat: p.cat || 'Sonstiges', price: p.price, qty: cart[p.id] }));
+    const lines = sortedProducts().filter(p => cart[p.id]).map(p => ({ id: p.id, name: p.name, cat: p.cat || 'Sonstiges', price: p.price, qty: cart[p.id] }));
     // Pfand automatisch: pro Pfandbetrag eine Zeile
     const deps = {};
     products.forEach(p => { if (cart[p.id] && dep(p)) deps[dep(p)] = (deps[dep(p)] || 0) + cart[p.id]; });
@@ -436,6 +463,8 @@
     return lines;
   }
   const cartTotal = () => cartLines().reduce((s, l) => s + l.price * l.qty, 0);
+  // true, wenn im Warenkorb nur Pfand-Rückgaben liegen (nichts zu essen, trinken o. Ä.)
+  const cartIsPfandOnly = lines => lines.length > 0 && lines.every(l => l.cat === 'Pfand' && l.price < 0);
 
   function renderPOS() {
     $('#title').textContent = settings.name || 'Festival-Kasse';
@@ -480,12 +509,21 @@
     }
     const total = cartTotal();
     $('#total').textContent = eur(total);
-    $('#printBtn').disabled = !lines.length;
+    const pb = $('#printBtn');
+    pb.disabled = !lines.length;
+    // Nur Pfand zurück, nichts Neues bestellt → kein Bon, nur auszahlen
+    const payout = cartIsPfandOnly(lines);
+    pb.classList.toggle('payout', payout);
+    pb.textContent = payout ? 'Pfand auszahlen' : 'Bezahlt & Bon drucken';
 
     // Rückgeld
     const cash = $('#cash'), ch = $('#change');
     cash.style.display = ch.style.display = settings.cash ? '' : 'none';
-    if (settings.cash) {
+    if (payout) {
+      cash.style.display = 'none'; ch.style.display = ''; ch.className = 'change';
+      ch.innerHTML = `<div class="back"><span>Auszuzahlen</span><b>${eur(-total)}</b></div>
+        <div class="payout-info">Nur Pfand-Rückgabe – es wird kein Bon gedruckt.</div>`;
+    } else if (settings.cash) {
       // Jeder Tipp auf einen Schein / eine Münze zählt dazu – wie beim Geldzählen in der Hand
       const opts = [['Passend', null], ['50 ct', 0.5], ['1 €', 1], ['2 €', 2], ['5 €', 5], ['10 €', 10], ['20 €', 20], ['50 €', 50]];
       cash.innerHTML = '';
@@ -522,6 +560,15 @@
 
   $('#printBtn').onclick = () => {
     const lines = cartLines(); if (!lines.length) return;
+    if (cartIsPfandOnly(lines)) {
+      // Wird für die Abrechnung gespeichert (Kassenstand stimmt), verbraucht aber keine Bonnummer
+      const total = cartTotal();
+      orders.push({ kind: 'pfand', no: 'R' + Date.now(), prefix: settings.prefix || '', time: new Date().toISOString(), lines, total });
+      LS.set('orders', orders);
+      cart = {}; given = null; renderPOS();
+      toast(`${eur(-total)} Pfand ausgezahlt – kein Bon`);
+      return;
+    }
     const order = { no: nextNo, prefix: settings.prefix || '', time: new Date().toISOString(), lines, total: cartTotal() };
     orders.push(order); LS.set('orders', orders);
     nextNo++; LS.set('nextNo', nextNo);
@@ -531,7 +578,7 @@
   };
 
   $('#reprintBtn').onclick = () => {
-    const last = orders[orders.length - 1];
+    const last = orders.filter(o => !isPfandOnly(o)).pop();
     if (!last) return toast('Noch keine Bestellung vorhanden');
     printOrder(last, true);
   };
@@ -588,9 +635,10 @@
   // ---------- Statistik ----------
   function renderStats() {
     const rev = orders.reduce((s, o) => s + o.total, 0);
-    $('#kOrders').textContent = orders.length;
+    const real = orders.filter(o => !isPfandOnly(o)); // echte Bestellungen ohne reine Pfand-Rückgaben
+    $('#kOrders').textContent = real.length;
     $('#kRevenue').textContent = eur(rev);
-    $('#kAvg').textContent = eur(orders.length ? rev / orders.length : 0);
+    $('#kAvg').textContent = eur(real.length ? real.reduce((s, o) => s + o.total, 0) / real.length : 0);
     const agg = {};
     orders.forEach(o => o.lines.forEach(l => {
       agg[l.name] = agg[l.name] || { qty: 0, sum: 0 };
@@ -603,13 +651,14 @@
     $('#orderRows').innerHTML = recent.length ? recent.map(o => {
       const t = new Date(o.time).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
       return `<tr><td>${esc(fmtNo(o))}</td><td>${t}</td><td>${o.lines.map(l => l.qty + '× ' + esc(l.name)).join(', ')}</td><td class="num">${eur(o.total)}</td>
-              <td><button class="icon-btn" title="Erneut drucken" data-no="${o.no}">🖨</button><button class="icon-btn danger" title="Stornieren" data-del="${o.no}">✕</button></td></tr>`;
+              <td>${isPfandOnly(o) ? '' : `<button class="icon-btn" title="Erneut drucken" data-no="${o.no}">🖨</button>`}<button class="icon-btn danger" title="Stornieren" data-del="${o.no}">✕</button></td></tr>`;
     }).join('') : '<tr><td colspan="5" class="hint">Noch keine Bestellungen.</td></tr>';
     document.querySelectorAll('#orderRows [data-no]').forEach(b => b.onclick = () => printOrder(orders.find(o => o.no == b.dataset.no), true));
     document.querySelectorAll('#orderRows [data-del]').forEach(b => b.onclick = async () => {
       const o = orders.find(x => x.no == b.dataset.del);
-      if (!await askPin(`PIN für Storno Nr. ${fmtNo(o)}`)) return;
-      if (!confirm(`Bestellung Nr. ${fmtNo(o)} stornieren? Sie wird aus der Statistik entfernt.`)) return;
+      const what = isPfandOnly(o) ? `Pfand-Rückgabe von ${new Date(o.time).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr` : `Bestellung Nr. ${fmtNo(o)}`;
+      if (!await askPin(`PIN für Storno: ${what}`)) return;
+      if (!confirm(`${what} stornieren? Sie wird aus der Statistik entfernt.`)) return;
       orders = orders.filter(o => o.no != b.dataset.del); LS.set('orders', orders); renderStats();
     });
   }
@@ -630,13 +679,15 @@
     rows.push(['Kasse', settings.prefix || '(ohne Kennung)']);
     rows.push(['Exportiert am', dt(new Date())]);
     if (orders.length) rows.push(['Zeitraum', dt(new Date(orders[0].time)) + ' bis ' + dt(new Date(orders[orders.length - 1].time))]);
-    rows.push(['Anzahl Bestellungen', orders.length]);
+    const real = orders.filter(o => !isPfandOnly(o));
+    rows.push(['Anzahl Bestellungen', real.length]);
+    rows.push(['Reine Pfand-Rückgaben (ohne Bon)', orders.length - real.length]);
     rows.push(['Umsatz gesamt (inkl. Pfand) €', num(revenue)]);
     rows.push(['Pfand eingenommen €', num(pfandIn)]);
     rows.push(['Pfand zurückgegeben €', num(pfandOut)]);
     rows.push(['Pfand netto €', num(pfandNet)]);
     rows.push(['Umsatz ohne Pfand €', num(revenue - pfandNet)]);
-    rows.push(['Durchschnitt pro Bestellung €', num(orders.length ? revenue / orders.length : 0)]);
+    rows.push(['Durchschnitt pro Bestellung €', num(real.length ? real.reduce((s, o) => s + o.total, 0) / real.length : 0)]);
     rows.push([]);
 
     // --- Verkauft pro Produkt ---
@@ -679,8 +730,7 @@
   // ---------- Einstellungen ----------
   function saveProducts() { LS.set('products', products); }
 
-  // Feste Kategorien; eine ältere, selbst eingetippte Kategorie bleibt auswählbar, damit nichts verloren geht
-  const CATEGORIES = ['Essen', 'Getränke', 'Pfand'];
+  // Feste Kategorien (siehe CATEGORIES oben); eine ältere, selbst eingetippte Kategorie bleibt auswählbar, damit nichts verloren geht
   function catOptions(current) {
     const list = CATEGORIES.includes(current) || !current ? CATEGORIES : [...CATEGORIES, current];
     return list.map(c => `<option value="${esc(c)}"${c === (current || 'Essen') ? ' selected' : ''}>${esc(c)}</option>`).join('');
@@ -700,8 +750,8 @@
         const f = inp.dataset.f;
         p[f] = (f === 'price' || f === 'deposit') ? (parseFloat(String(inp.value).replace(',', '.')) || 0) : inp.value.trim();
         // Getränke bekommen automatisch 1 € Pfand, wenn noch keiner eingetragen ist
-        if (f === 'cat' && p.cat === 'Getränke' && !dep(p)) { p.deposit = 1; tr.querySelector('[data-f="deposit"]').value = 1; }
-        saveProducts(); renderPreview();
+        if (f === 'cat' && DRINK_CATS.includes(p.cat) && !dep(p)) { p.deposit = 1; tr.querySelector('[data-f="deposit"]').value = 1; }
+        saveProducts(); renderPreview(); if (f === 'cat') applyBtnScale();
       });
       tr.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
         const j = i + Number(b.dataset.m); if (j < 0 || j >= products.length) return;
@@ -756,7 +806,7 @@
   };
 
   $('#testPrintBtn').onclick = () => printOrder({ no: 0, time: new Date().toISOString(), total: 7,
-    lines: [{ name: 'Pommes', cat: 'Essen', price: 4, qty: 1 }, { name: 'Cola', cat: 'Getränke', price: 3, qty: 1 }] });
+    lines: [{ name: 'Pommes', cat: 'Essen', price: 4, qty: 1 }, { name: 'Cola', cat: CAT_SOFT, price: 3, qty: 1 }] });
 
   // Kassenkennung wird nicht mit exportiert/importiert – jedes Gerät behält seine eigene
   $('#exportCfgBtn').onclick = () => {
@@ -768,7 +818,7 @@
     f.text().then(t => {
       try { const d = JSON.parse(t); if (!Array.isArray(d.products)) throw 0;
         const { prefix: _ignore, ...shared } = d.settings || {};
-        products = d.products; settings = Object.assign({}, DEFAULT_SETTINGS, shared, { prefix: settings.prefix || '' });
+        products = d.products; migrateCats(products); settings = Object.assign({}, DEFAULT_SETTINGS, shared, { prefix: settings.prefix || '' });
         saveProducts(); LS.set('settings', settings); renderSettings(); toast('Importiert');
       } catch { alert('Diese Datei konnte nicht gelesen werden.'); }
     });
