@@ -47,7 +47,7 @@ Oben in der schwarzen Leiste wechselt man zwischen **Kasse**, **Statistik** und 
 
 ### Kasse
 
-Links liegen die **Produkt-Buttons**, nach Kategorien sortiert (Essen, Getränke, Pfand). Rechts ist die **Bestellung**.
+Links liegen die **Produkt-Buttons**, nach Kategorien sortiert (Essen, Süßspeisen, Alkoholische Getränke, Nichtalkoholische Getränke, Merchandise, Pfand). Kategorien ohne Produkte werden nicht angezeigt. Rechts ist die **Bestellung**.
 
 | Aktion | So geht's |
 |---|---|
@@ -101,14 +101,16 @@ Wahlweise werden pro Bestellung **zwei Bons** gedruckt, beschriftet mit „Kunde
 | Spalte | Bedeutung |
 |---|---|
 | **Name** | So steht das Produkt auf dem Button und auf dem Bon |
-| **Kategorie** | Dropdown: **Essen**, **Getränke** oder **Pfand** |
+| **Kategorie** | Dropdown: **Essen**, **Süßspeisen**, **Alkoholische Getränke**, **Nichtalkoholische Getränke**, **Merchandise** oder **Pfand**. Die Kategorien erscheinen in der Kasse und auf dem Bon immer in dieser Reihenfolge |
 | **Preis €** | Verkaufspreis. Negative Preise sind erlaubt, z. B. `-1` für „Pfand zurück“ |
 | **Pfand €** | Wird pro Stück automatisch dazugerechnet (`0` = kein Pfand) |
 | **Farbe** | Farbe des Buttons |
 | **↑ ↓** | Reihenfolge ändern |
 | **✕** | Produkt löschen |
 
-Neue Produkte kommen über **„+ Produkt hinzufügen“** dazu. Wird ein Produkt auf „Getränke“ gestellt, bekommt es automatisch 1 € Pfand. Den Wert kann man danach ändern.
+Neue Produkte kommen über **„+ Produkt hinzufügen“** dazu. Wird ein Produkt auf eine der beiden Getränke-Kategorien gestellt, bekommt es automatisch 1 € Pfand. Den Wert kann man danach ändern.
+
+Produkte aus einer älteren Version mit der Kategorie „Getränke“ werden beim Start automatisch umgestellt: Namen wie Bier, Wein, Radler, Spritz, Cocktail usw. kommen zu **Alkoholische Getränke**, alles andere zu **Nichtalkoholische Getränke**. Bitte danach in den Einstellungen kurz kontrollieren.
 
 #### Darstellung
 
@@ -154,6 +156,11 @@ Rechts daneben steht eine **Live-Vorschau** des Bons. **„Testbon drucken“** 
 - Auf dem Button steht „+ 1,00 € Pfand“, damit es für alle sichtbar ist.
 - In der Bestellung und auf dem Bon steht das Pfand als eigene Zeile.
 - Für zurückgegebene Becher gibt es das Produkt **„Pfand zurück“** mit −1,00 €. Wird es angetippt, verringert sich der Betrag entsprechend.
+- **Nur Becher zurückgeben, nichts Neues bestellen:** Liegt in der Bestellung **nur „Pfand zurück“**, heißt der Button **„Pfand auszahlen“** (braun statt grün). Darüber steht, wie viel ausgezahlt wird.
+  - Es wird **kein Bon gedruckt**, und es wird **keine Bonnummer** verbraucht.
+  - Die Rückgabe wird trotzdem gespeichert, damit Umsatz und Kassenstand stimmen. In der Statistik steht sie als „Pfand“, ohne Nachdruck-Button.
+  - Sie zählt nicht als Bestellung und geht nicht in den Durchschnitt pro Bestellung ein. In der CSV-Übersicht steht sie unter „Reine Pfand-Rückgaben (ohne Bon)“.
+- Wird zusätzlich etwas Neues bestellt, z. B. Becher zurück + neue Cola, läuft alles wie gewohnt mit Bon.
 
 ---
 
