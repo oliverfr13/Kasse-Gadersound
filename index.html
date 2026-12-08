@@ -104,6 +104,21 @@
   .cash button.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
   .cash button { font-size: 15px; padding: 12px 0; }
   .cash button.exact { background: #eaf3ee; border-color: #b9d6c6; color: var(--accent); }
+  .cash button.kbd { font-size: 22px; line-height: 1; padding: 8px 0; }
+  /* Schwebender Ziffernblock für den gegebenen Betrag */
+  .numpad { width: min(320px, 92vw); padding: 16px; }
+  .numpad .np-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .numpad .np-head h3 { margin: 0; }
+  .numpad .np-close { background: none; border: 0; font-size: 24px; line-height: 1; color: var(--muted); padding: 4px 8px; }
+  .numpad .np-total { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  .numpad .np-display { font-size: 34px; font-weight: 700; text-align: right; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px;
+                        font-variant-numeric: tabular-nums; min-height: 60px; margin-bottom: 12px; background: #faf9f6; }
+  .numpad .np-display.empty { color: #b9b6ae; }
+  .numpad .np-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .numpad .np-keys button { font-size: 26px; font-weight: 600; padding: 14px 0; border: 1px solid var(--line); background: #fff; border-radius: 12px; }
+  .numpad .np-keys button:active { background: #eee; }
+  .numpad .np-keys button.np-back { font-size: 22px; color: var(--danger); }
+  .numpad .np-ok { width: 100%; margin-top: 10px; padding: 16px; font-size: 20px; }
   .change { display: grid; gap: 4px; min-height: 0; }
   .change b { font-variant-numeric: tabular-nums; }
   .change .given { display: flex; justify-content: space-between; align-items: center; font-size: 15px; color: var(--muted); }
@@ -333,6 +348,21 @@
   </div>
 </div>
 
+<div class="modal" id="numpadModal">
+  <div class="mbox numpad">
+    <div class="np-head"><h3>Gegebener Betrag</h3><button class="np-close" id="npClose" title="Schließen">✕</button></div>
+    <div class="np-total" id="npTotal"></div>
+    <div class="np-display" id="npDisplay"></div>
+    <div class="np-keys">
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k=",">,</button><button data-k="0">0</button><button data-k="back" class="np-back" title="Löschen">⌫</button>
+    </div>
+    <button class="primary np-ok" id="npOk">Bestätigen</button>
+  </div>
+</div>
+
 <div id="receipt" class="rcpt"></div>
 <div class="toast" id="toast"></div>
 
@@ -525,15 +555,20 @@
         <div class="payout-info">Nur Pfand-Rückgabe – es wird kein Bon gedruckt.</div>`;
     } else if (settings.cash) {
       // Jeder Tipp auf einen Schein / eine Münze zählt dazu – wie beim Geldzählen in der Hand
-      const opts = [['Passend', null], ['50 ct', 0.5], ['1 €', 1], ['2 €', 2], ['5 €', 5], ['10 €', 10], ['20 €', 20], ['50 €', 50]];
+      // Erster Button öffnet den Ziffernblock für genaue Beträge (z. B. mit 10-ct-Münzen)
+      const opts = [['⌨', 'kbd'], ['50 ct', 0.5], ['1 €', 1], ['2 €', 2], ['5 €', 5], ['10 €', 10], ['20 €', 20], ['50 €', 50]];
       cash.innerHTML = '';
       opts.forEach(([lab, val]) => {
-        const b = document.createElement('button'); b.textContent = val === null ? lab : '+ ' + lab;
-        if (val === null) b.className = 'exact';
-        b.onclick = () => {
-          given = val === null ? total : Math.round(((given || 0) + val) * 100) / 100;
-          renderPOS();
-        };
+        const b = document.createElement('button');
+        if (val === 'kbd') {
+          b.className = 'exact kbd'; b.title = 'Betrag eintippen'; b.setAttribute('aria-label', 'Betrag eintippen');
+          b.innerHTML = `<svg width="30" height="20" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:block;margin:auto">
+            <rect x="1" y="1" width="28" height="18" rx="3"/><path d="M6 6h1M11 6h1M16 6h1M21 6h1M6 10.5h1M11 10.5h1M16 10.5h1M21 10.5h1M9 15h12"/></svg>`;
+          b.onclick = () => openNumpad(total);
+        } else {
+          b.textContent = '+ ' + lab;
+          b.onclick = () => { given = Math.round(((given || 0) + val) * 100) / 100; renderPOS(); };
+        }
         b.disabled = !lines.length;
         cash.appendChild(b);
       });
@@ -557,6 +592,53 @@
   }
 
   $('#clearBtn').onclick = () => { cart = {}; given = null; renderPOS(); };
+
+  // ---------- Ziffernblock für den gegebenen Betrag ----------
+  let npText = '';
+  function npRender() {
+    const d = $('#npDisplay');
+    d.classList.toggle('empty', !npText);
+    d.textContent = npText ? npText + ' €' : '0,00 €';
+    $('#npOk').disabled = !npText || npValue() === null;
+  }
+  function npValue() {
+    if (!npText || npText === ',') return null;
+    const v = parseFloat(npText.replace(',', '.'));
+    return isFinite(v) ? Math.round(v * 100) / 100 : null;
+  }
+  function npKey(k) {
+    if (k === 'back') npText = npText.slice(0, -1);
+    else if (k === ',') { if (!npText.includes(',')) npText = (npText || '0') + ','; }
+    else {
+      const [int, dec] = npText.split(',');
+      if (dec !== undefined && dec.length >= 2) return;        // höchstens 2 Nachkommastellen
+      if (dec === undefined && int.length >= 4) return;        // höchstens 9999 €
+      npText = (npText === '0' ? '' : npText) + k;
+    }
+    npRender();
+  }
+  function openNumpad(total) {
+    npText = '';
+    $('#npTotal').textContent = 'Zu zahlen: ' + eur(total);
+    npRender();
+    $('#numpadModal').classList.add('show');
+  }
+  function closeNumpad() { $('#numpadModal').classList.remove('show'); }
+  document.querySelectorAll('#numpadModal [data-k]').forEach(b => b.onclick = () => npKey(b.dataset.k));
+  $('#npOk').onclick = () => { const v = npValue(); if (v === null) return; given = v; closeNumpad(); renderPOS(); };
+  $('#npClose').onclick = closeNumpad;
+  $('#numpadModal').onclick = e => { if (e.target.id === 'numpadModal') closeNumpad(); }; // Tipp neben die Tastatur schließt sie
+  // Am Laptop geht es auch mit der echten Tastatur
+  document.addEventListener('keydown', e => {
+    if (!$('#numpadModal').classList.contains('show')) return;
+    if (/^[0-9]$/.test(e.key)) npKey(e.key);
+    else if (e.key === ',' || e.key === '.') npKey(',');
+    else if (e.key === 'Backspace') npKey('back');
+    else if (e.key === 'Enter') $('#npOk').click();
+    else if (e.key === 'Escape') closeNumpad();
+    else return;
+    e.preventDefault();
+  });
 
   $('#printBtn').onclick = () => {
     const lines = cartLines(); if (!lines.length) return;

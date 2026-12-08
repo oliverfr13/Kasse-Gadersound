@@ -62,7 +62,12 @@ Links liegen die **Produkt-Buttons**, nach Kategorien sortiert (Essen, Süßspei
 Damit man auf dem Tablet keine Beträge eintippen muss, gibt es Buttons für **Scheine und Münzen**:
 
 - Tippe genau die Scheine und Münzen an, die der Gast dir gibt. Bei einem 20-€-Schein und einer 2-€-Münze also **„+ 20 €“** und **„+ 2 €“**.
-- **„Passend“**: Der Gast zahlt genau den Betrag.
+- **Tastatur-Button** (erster Button, mit Tastatur-Symbol): öffnet einen **schwebenden Ziffernblock**. Damit tippst du den gegebenen Betrag **genau** ein, z. B. `10,20` €, wenn auch 10- oder 20-ct-Münzen dabei sind.
+  - Tasten: **0–9**, **Komma**, **⌫** (letzte Ziffer löschen) und **„Bestätigen“**
+  - Höchstens zwei Nachkommastellen
+  - Schließen mit **✕** oder durch Tippen neben den Ziffernblock
+  - Am Laptop geht auch die normale Tastatur: Ziffern, Komma oder Punkt, Rücktaste, **Enter** zum Bestätigen und **Esc** zum Schließen
+  - Der eingetippte Betrag **ersetzt** einen vorher angetippten Betrag. Danach kann man mit den Schein- und Münz-Buttons weiter dazuzählen.
 - Angezeigt werden:
   - **Gegeben:** der eingesammelte Betrag
   - **Rückgeld:** was du zurückgeben musst, oder **„Fehlt noch“**, wenn noch Geld fehlt
