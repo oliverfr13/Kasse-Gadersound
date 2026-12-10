@@ -1064,7 +1064,7 @@
       const o = orders.find(x => x.no == b.dataset.del);
       const what = isPfandOnly(o) ? `Pfand-Rückgabe von ${new Date(o.time).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr` : `Bestellung Nr. ${fmtNo(o)}`;
       if (!await askPin(`PIN für Storno: ${what}`)) return;
-      if (!confirm(`${what} stornieren? Sie wird aus der Statistik entfernt.`)) return;
+      if (!await askConfirm(`${what} stornieren?`, 'Sie wird aus der Statistik entfernt.', 'Stornieren', true)) return;
       orders = orders.filter(o => o.no != b.dataset.del); LS.set('orders', orders);
       adjustStock(o.lines, +1); // stornierte Ware zählt wieder zum Bestand
       renderStats(); renderPOS();
@@ -1131,7 +1131,7 @@
 
   $('#resetStatsBtn').onclick = async () => {
     if (!await askPin('PIN zum Zurücksetzen')) return;
-    if (!confirm('Wirklich alle Bestellungen löschen und die Nummerierung wieder bei 1 starten? Vorher exportieren!')) return;
+    if (!await askConfirm('Statistik zurücksetzen?', 'Alle Bestellungen werden gelöscht und die Nummerierung beginnt wieder bei 1. Vorher als CSV sichern!', 'Zurücksetzen', true)) return;
     orders = []; nextNo = 1; LS.set('orders', orders); LS.set('nextNo', nextNo); renderStats(); renderPOS();
   };
 
@@ -1170,7 +1170,7 @@
         const j = i + Number(b.dataset.m); if (j < 0 || j >= products.length) return;
         [products[i], products[j]] = [products[j], products[i]]; saveProducts(); renderSettings();
       });
-      tr.querySelector('[data-x]').onclick = () => { if (confirm(`„${p.name}“ löschen?`)) { products.splice(i, 1); saveProducts(); renderSettings(); } };
+      tr.querySelector('[data-x]').onclick = async () => { if (await askConfirm(`„${p.name}“ löschen?`, 'Das Produkt wird aus der Kasse entfernt. Die Statistik bleibt erhalten.', 'Löschen', true)) { products.splice(i, 1); saveProducts(); renderSettings(); } };
       tr.querySelector('[data-extras]').onclick = () => editExtras(p);
       tb.appendChild(tr);
     });
@@ -1261,12 +1261,12 @@
         const { prefix: _ignore, ...shared } = d.settings || {};
         products = d.products; migrateCats(products); settings = Object.assign({}, DEFAULT_SETTINGS, shared, { prefix: settings.prefix || '' });
         saveProducts(); LS.set('settings', settings); renderSettings(); toast('Importiert');
-      } catch { alert('Diese Datei konnte nicht gelesen werden.'); }
+      } catch { toast('Diese Datei konnte nicht gelesen werden.'); }
     });
     e.target.value = '';
   };
-  $('#factoryBtn').onclick = () => {
-    if (!confirm('Produkte und Einstellungen auf Standard zurücksetzen? (Statistik bleibt erhalten)')) return;
+  $('#factoryBtn').onclick = async () => {
+    if (!await askConfirm('Auf Standard zurücksetzen?', 'Produkte und Einstellungen werden auf den Auslieferungszustand gesetzt. Die Statistik bleibt erhalten.', 'Zurücksetzen', true)) return;
     products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
     settings = Object.assign({}, DEFAULT_SETTINGS, { prefix: settings.prefix || '', pin: settings.pin || '' });
     saveProducts(); LS.set('settings', settings); renderSettings();
