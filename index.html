@@ -66,7 +66,21 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(150px * var(--ps, 1)), 1fr)); gap: 10px; margin-bottom: 16px; }
   .pbtn { position: relative; min-height: calc(96px * var(--ps, 1)); border: 0; border-radius: 14px; padding: calc(12px * var(--ps, 1)); text-align: left; color: #fff;
           display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
-  .pbtn:active { filter: brightness(.88); }
+  /* Sichtbare Rückmeldung beim Antippen: farbige Produkt-Buttons leuchten kurz hell auf, helle Buttons werden kurz dunkler */
+  @keyframes tapGlow { 0% { filter: brightness(1.5) saturate(1.15); transform: scale(.965);
+                             box-shadow: 0 0 0 4px rgba(255,255,255,.95), 0 0 22px 4px rgba(255,255,255,.75); }
+                       100% { filter: none; transform: none; box-shadow: 0 1px 2px rgba(0,0,0,.15); } }
+  @keyframes tapPress { 0% { filter: brightness(.8); transform: scale(.95); } 100% { filter: none; transform: none; } }
+  .pbtn.tap { animation: tapGlow .4s ease-out; }
+  button.tap:not(.pbtn) { animation: tapPress .25s ease-out; }
+  /* Ausverkauft / Mengenlimit */
+  .pbtn.soldout { filter: grayscale(1) brightness(.85); opacity: .5; }
+  .pbtn.soldout .so { position: absolute; inset: auto 0 calc(50% - 14px); text-align: center; font-weight: 800; letter-spacing: .08em;
+                      font-size: calc(15px * var(--ps, 1)); background: rgba(0,0,0,.55); padding: 4px 0; }
+  .pbtn .stock { position: absolute; right: 8px; bottom: 8px; font-size: calc(12px * var(--ps, 1)); font-weight: 700;
+                 background: rgba(0,0,0,.28); padding: 2px 7px; border-radius: 10px; }
+  .pbtn .stock.low { background: #fff; color: var(--danger); }
+  .pbtn .ex { display: block; font-size: calc(12px * var(--ps, 1)); opacity: .85; margin-top: 2px; }
   /* Logo scheint durch die Buttons – ohne den gelben Hintergrund.
      Gleiche Position/Größe wie das Hintergrundlogo, aber als Version mit durchsichtigem Hintergrund. */
   .pbtn { isolation: isolate; overflow: hidden; }
@@ -86,7 +100,11 @@
   .cart { background: var(--panel); margin: 14px 14px 14px 0; border-radius: 14px; overflow: hidden;
           box-shadow: 0 1px 2px rgba(0,0,0,.15), 0 4px 16px rgba(0,0,0,.08); display: grid; grid-template-rows: auto 1fr auto; min-height: 0; }
   .cart h2 { margin: 0; padding: 14px 16px; font-size: 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
-  .cart h2 button { background: none; border: 0; color: var(--danger); font-size: 14px; }
+  .cart h2 button { background: none; border: 0; color: var(--danger); font-size: 14px; padding: 6px 8px; border-radius: 8px; }
+  .cart h2 .h-actions { display: flex; gap: 4px; }
+  .cart h2 #undoBtn { color: var(--ink); font-weight: 600; }
+  .cart h2 #undoBtn:disabled { color: #c4c1ba; cursor: default; }
+  .line .ex { font-size: 13px; color: var(--ink); }
   .lines { overflow-y: auto; }
   .line { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
   .line .nm { font-weight: 600; }
@@ -120,6 +138,27 @@
   .numpad .np-keys button:active { background: #eee; }
   .numpad .np-keys button.np-back { font-size: 22px; color: var(--danger); }
   .numpad .np-ok { width: 100%; margin-top: 10px; padding: 16px; font-size: 20px; }
+  /* Rückfrage-Fenster */
+  .confirm-box p { margin: 0 0 16px; color: var(--muted); line-height: 1.4; }
+  .confirm-box .row-actions { gap: 10px; }
+  .confirm-box .row-actions button { padding: 12px 18px; font-size: 16px; border-radius: 10px; }
+  .confirm-box .primary.danger-btn { background: var(--danger); }
+  /* Extras auswählen (Kasse) */
+  .extras-box { width: min(420px, 92vw); }
+  .extras-box .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .extras-box .chip { padding: 14px 10px; border: 2px solid var(--line); background: #faf9f6; border-radius: 12px; font-size: 16px; font-weight: 600; text-align: left; }
+  .extras-box .chip small { display: block; font-weight: 500; color: var(--muted); font-size: 13px; }
+  .extras-box .chip.on { border-color: var(--accent); background: #eaf3ee; color: var(--accent); }
+  .extras-box .chip.on small { color: var(--accent); }
+  .extras-box .ex-price { font-size: 15px; color: var(--muted); margin-bottom: 12px; }
+  .extras-box .ex-price b { color: var(--ink); font-size: 20px; }
+  .extras-box .row-actions button { padding: 14px 18px; font-size: 17px; border-radius: 10px; }
+  .extras-box .row-actions .primary { flex: 1; }
+  /* Extras bearbeiten (Einstellungen) */
+  .exedit-box { width: min(460px, 94vw); }
+  .exedit-box .ex-row { display: grid; grid-template-columns: 1fr 90px auto; gap: 8px; margin-bottom: 8px; }
+  .exedit-box input { font-size: 16px; letter-spacing: normal; text-align: left; padding: 9px 10px; }
+  .exedit-box input[type=number] { text-align: right; }
   .change { display: grid; gap: 4px; min-height: 0; }
   .change b { font-variant-numeric: tabular-nums; }
   .change .given { display: flex; justify-content: space-between; align-items: center; font-size: 15px; color: var(--muted); }
@@ -186,6 +225,7 @@
   .rcpt .r-line .q { font-weight: 800; min-width: 9mm; }
   .rcpt .r-line .n { flex: 1; font-weight: 700; }
   .rcpt .r-line .s { white-space: nowrap; }
+  .rcpt .r-extra { padding-left: 11mm; font-weight: 700; }
   .rcpt .r-total { display: flex; justify-content: space-between; font-weight: 800; border-top: 2px solid #000; margin-top: 2mm; padding-top: 1mm; }
   .rcpt .r-foot { text-align: center; margin-top: 2mm; }
   .rcpt .r-label { text-align: center; font-weight: 700; margin-bottom: 1mm; }
@@ -218,7 +258,7 @@
   <section class="view active" id="view-pos">
     <div class="products" id="products"></div>
     <aside class="cart">
-      <h2>Bestellung <button id="clearBtn">Leeren</button></h2>
+      <h2>Bestellung <span class="h-actions"><button id="undoBtn" title="Letzten Schritt rückgängig machen" disabled>↶ Rückgängig</button><button id="clearBtn">Leeren</button></span></h2>
       <div class="lines" id="lines"></div>
       <div class="checkout">
         <div class="total"><small>Gesamt</small><span id="total">0,00 €</span></div>
@@ -259,14 +299,19 @@
   <section class="view page" id="view-settings">
     <div class="card">
       <h3>Produkte</h3>
-      <table>
-        <thead><tr><th style="width:28%">Name</th><th style="width:22%">Kategorie</th><th style="width:13%" class="num">Preis €</th><th style="width:11%" class="num">Pfand €</th><th>Farbe</th><th></th></tr></thead>
+      <div style="overflow-x:auto">
+      <table style="min-width:760px">
+        <thead><tr><th style="width:22%">Name</th><th style="width:19%">Kategorie</th><th style="width:10%" class="num">Preis €</th><th style="width:9%" class="num">Pfand €</th>
+          <th style="width:9%" class="num" title="Verfügbare Menge – leer = unbegrenzt">Bestand</th><th>Extras</th><th title="Ausverkauft">Aus&shy;verk.</th><th>Farbe</th><th></th></tr></thead>
         <tbody id="prodRows"></tbody>
       </table>
+      </div>
       <div class="row-actions">
         <button class="secondary" id="addProdBtn">+ Produkt hinzufügen</button>
       </div>
-      <p class="hint">„Pfand €“ wird bei jedem Stück automatisch dazugerechnet (0 = kein Pfand). Negative Preise sind erlaubt, z. B. für „Pfand zurück −1,00“. Die Kategorien erscheinen in der Kasse immer in dieser Reihenfolge: Essen, Süßspeisen, Alkoholische Getränke, Nichtalkoholische Getränke, Merchandise, Pfand. Leere Kategorien werden nicht angezeigt. Innerhalb einer Kategorie bestimmt die Reihenfolge in der Liste (↑ ↓) die Anordnung.</p>
+      <p class="hint">„Pfand €“ wird bei jedem Stück automatisch dazugerechnet (0 = kein Pfand). Negative Preise sind erlaubt, z. B. für „Pfand zurück −1,00“. Die Kategorien erscheinen in der Kasse immer in dieser Reihenfolge: Essen, Süßspeisen, Alkoholische Getränke, Nichtalkoholische Getränke, Merchandise, Pfand. Leere Kategorien werden nicht angezeigt. Innerhalb einer Kategorie bestimmt die Reihenfolge in der Liste (↑ ↓) die Anordnung.<br>
+        <b>Bestand:</b> verfügbare Menge, z. B. 40 Burger. Wird bei jedem Verkauf heruntergezählt; bei 0 ist das Produkt automatisch ausverkauft. Leer lassen = unbegrenzt.
+        <b>Ausverkauft:</b> Haken setzen sperrt das Produkt in der Kasse. Geht auch direkt in der Kasse: Produkt-Button <b>lange gedrückt halten</b>.</p>
     </div>
 
     <div class="card">
@@ -349,6 +394,41 @@
   </div>
 </div>
 
+<div class="modal" id="confirmModal">
+  <div class="mbox confirm-box">
+    <h3 id="cfTitle"></h3>
+    <p id="cfText"></p>
+    <div class="row-actions">
+      <button class="secondary" id="cfCancel">Abbrechen</button>
+      <button class="primary" id="cfOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="extrasModal">
+  <div class="mbox extras-box">
+    <h3 id="exTitle"></h3>
+    <div class="chips" id="exChips"></div>
+    <div class="ex-price" id="exPrice"></div>
+    <div class="row-actions">
+      <button class="secondary" id="exCancel">Abbrechen</button>
+      <button class="primary" id="exAdd">Hinzufügen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="exEditModal">
+  <div class="mbox exedit-box">
+    <h3 id="eeTitle"></h3>
+    <p class="hint" style="margin:-6px 0 12px">z. B. „+ Käse“ mit 0,50 € oder „ohne Zwiebeln“ mit 0 €. Erscheinen beim Antippen des Produkts zur Auswahl und stehen auf dem Bon.</p>
+    <div id="eeRows"></div>
+    <div class="row-actions" style="justify-content:space-between">
+      <button class="secondary" id="eeAdd">+ Extra</button>
+      <button class="primary" id="eeDone">Fertig</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="numpadModal">
   <div class="mbox numpad">
     <div class="np-head"><h3>Gegebener Betrag</h3><button class="np-close" id="npClose" title="Schließen">✕</button></div>
@@ -421,7 +501,8 @@
   if (migrateCats(products)) LS.set('products', products);
   const dep = p => Number(p.deposit) || 0;
 
-  let cart = {};          // id -> qty
+  // Warenkorb: ein Eintrag pro Produkt-Variante, Schlüssel = Produkt-ID (+ gewählte Extras)
+  let cart = {};          // key -> { id, ex: [Index der Extras], qty }
   let given = null;       // gegebener Betrag
 
   const $ = s => document.querySelector(s);
@@ -500,11 +581,53 @@
   });
 
   // ---------- Kasse ----------
+  const extrasOf = p => Array.isArray(p.extras) ? p.extras.filter(x => x && String(x.name || '').trim()) : [];
+  const cartKey = (id, ex) => id + (ex.length ? '|' + ex.join(',') : '');
+  const qtyOf = id => Object.values(cart).reduce((s, e) => s + (e.id === id ? e.qty : 0), 0);
+  // Bestand: null = unbegrenzt
+  const stockOf = p => (p.stock === '' || p.stock === null || p.stock === undefined || isNaN(Number(p.stock))) ? null : Number(p.stock);
+  const isSoldOut = p => !!p.soldOut || (stockOf(p) !== null && stockOf(p) <= 0);
+  const leftFor = p => stockOf(p) === null ? Infinity : stockOf(p) - qtyOf(p.id);
+  function canAdd(p) {
+    if (isSoldOut(p)) { toast(`${p.name} ist ausverkauft`); return false; }
+    if (leftFor(p) <= 0) { toast(`Nur noch ${stockOf(p)}× ${p.name} verfügbar`); return false; }
+    return true;
+  }
+
+  // Rückgängig: Zustand vor jedem Schritt merken
+  let undoStack = [];
+  function pushUndo() {
+    undoStack.push(JSON.stringify({ cart, given }));
+    if (undoStack.length > 60) undoStack.shift();
+  }
+  function undo() {
+    const s = undoStack.pop(); if (!s) return;
+    ({ cart, given } = JSON.parse(s));
+    renderPOS();
+  }
+
+  function addToCart(p, ex = []) {
+    if (!canAdd(p)) return;
+    pushUndo();
+    const k = cartKey(p.id, ex);
+    cart[k] = cart[k] || { id: p.id, ex, qty: 0 };
+    cart[k].qty++;
+    renderPOS();
+  }
+
   function cartLines() {
-    const lines = sortedProducts().filter(p => cart[p.id]).map(p => ({ id: p.id, name: p.name, cat: p.cat || 'Sonstiges', price: p.price, qty: cart[p.id] }));
+    const lines = [];
+    sortedProducts().forEach(p => {
+      Object.entries(cart).filter(([, e]) => e.id === p.id).sort(([a], [b]) => a.length - b.length || a.localeCompare(b)).forEach(([k, e]) => {
+        const all = extrasOf(p);
+        const exs = e.ex.map(i => all[i]).filter(Boolean);
+        lines.push({ key: k, id: p.id, name: p.name, extras: exs.map(x => x.name.trim()), cat: p.cat || 'Sonstiges',
+                     price: Math.round((Number(p.price) + exs.reduce((s, x) => s + (Number(x.price) || 0), 0)) * 100) / 100, qty: e.qty });
+      });
+    });
     // Pfand automatisch: pro Pfandbetrag eine Zeile
     const deps = {};
-    products.forEach(p => { if (cart[p.id] && dep(p)) deps[dep(p)] = (deps[dep(p)] || 0) + cart[p.id]; });
+    products.forEach(p => { const q = qtyOf(p.id); if (q && dep(p)) deps[dep(p)] = (deps[dep(p)] || 0) + q; });
     Object.entries(deps).forEach(([amt, qty]) => lines.push({ id: '_pfand' + amt, name: 'Pfand', cat: 'Pfand', price: Number(amt), qty, auto: true }));
     return lines;
   }
@@ -523,11 +646,26 @@
       const g = document.createElement('div'); g.className = 'grid';
       products.filter(p => (p.cat || 'Sonstiges') === c).forEach(p => {
         const b = document.createElement('button');
-        b.className = 'pbtn'; b.style.background = p.color || '#555';
+        const out = isSoldOut(p), q = qtyOf(p.id), st = stockOf(p);
+        b.className = 'pbtn' + (out ? ' soldout' : ''); b.style.background = p.color || '#555';
+        b.dataset.fk = 'p:' + p.id;
         b.innerHTML = `<span class="n">${esc(p.name)}</span><span class="p">${eur(p.price)}` +
-                      (dep(p) ? `<span class="dep">+ ${eur(dep(p))} Pfand</span>` : '') + `</span>` +
-                      (cart[p.id] ? `<span class="badge">${cart[p.id]}</span>` : '');
-        b.onclick = () => { cart[p.id] = (cart[p.id] || 0) + 1; renderPOS(); };
+                      (dep(p) ? `<span class="dep">+ ${eur(dep(p))} Pfand</span>` : '') +
+                      (extrasOf(p).length ? `<span class="ex">+ Extras</span>` : '') + `</span>` +
+                      (q ? `<span class="badge">${q}</span>` : '') +
+                      (out ? `<span class="so">AUSVERKAUFT</span>`
+                           : st !== null ? `<span class="stock${st - q <= 5 ? ' low' : ''}">noch ${Math.max(0, st - q)}</span>` : '');
+        // Lange drücken = ausverkauft / wieder verfügbar
+        let lpTimer = null, longPressed = false;
+        b.onpointerdown = () => { longPressed = false; lpTimer = setTimeout(() => { longPressed = true; toggleSoldOut(p); }, 650); };
+        b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(lpTimer);
+        b.oncontextmenu = e => e.preventDefault();
+        b.onclick = () => {
+          if (longPressed) { longPressed = false; return; }
+          if (out) return toast(`${p.name} ist ausverkauft – zum Freigeben lange drücken`);
+          if (extrasOf(p).length) { if (canAdd(p)) openExtras(p); }
+          else addToCart(p);
+        };
         g.appendChild(b);
       });
       wrap.appendChild(g);
@@ -545,11 +683,19 @@
             <div class="qty"><span>${l.qty}</span></div><div class="sum">${eur(l.price * l.qty)}</div>`;
           L.appendChild(d); return;
         }
-        d.innerHTML = `<div><div class="nm">${esc(l.name)}</div><div class="sub">${eur(l.price)}</div></div>
-          <div class="qty"><button data-a="-">−</button><span>${l.qty}</span><button data-a="+">+</button></div>
+        d.innerHTML = `<div><div class="nm">${esc(l.name)}</div>${l.extras.length ? `<div class="ex">${l.extras.map(x => esc(x)).join(' · ')}</div>` : ''}<div class="sub">${eur(l.price)}</div></div>
+          <div class="qty"><button data-a="-" data-fk="q-:${esc(l.key)}">−</button><span>${l.qty}</span><button data-a="+" data-fk="q+:${esc(l.key)}">+</button></div>
           <div class="sum">${eur(l.price * l.qty)}</div>`;
-        d.querySelector('[data-a="-"]').onclick = () => { cart[l.id]--; if (cart[l.id] <= 0) delete cart[l.id]; if (!Object.keys(cart).length) given = null; renderPOS(); };
-        d.querySelector('[data-a="+"]').onclick = () => { cart[l.id]++; renderPOS(); };
+        d.querySelector('[data-a="-"]').onclick = () => {
+          pushUndo();
+          cart[l.key].qty--; if (cart[l.key].qty <= 0) delete cart[l.key];
+          if (!Object.keys(cart).length) given = null;
+          renderPOS();
+        };
+        d.querySelector('[data-a="+"]').onclick = () => {
+          const p = byId(l.id); if (p && !canAdd(p)) return;
+          pushUndo(); cart[l.key].qty++; renderPOS();
+        };
         L.appendChild(d);
       });
     }
@@ -582,8 +728,8 @@
             <rect x="1" y="1" width="28" height="18" rx="3"/><path d="M6 6h1M11 6h1M16 6h1M21 6h1M6 10.5h1M11 10.5h1M16 10.5h1M21 10.5h1M9 15h12"/></svg>`;
           b.onclick = () => openNumpad(total);
         } else {
-          b.textContent = '+ ' + lab;
-          b.onclick = () => { given = Math.round(((given || 0) + val) * 100) / 100; renderPOS(); };
+          b.textContent = '+ ' + lab; b.dataset.fk = 'c:' + lab;
+          b.onclick = () => { pushUndo(); given = Math.round(((given || 0) + val) * 100) / 100; renderPOS(); };
         }
         b.disabled = !lines.length;
         cash.appendChild(b);
@@ -602,12 +748,90 @@
         ch.innerHTML = `<div class="given"><span>Gegeben <b>${eur(given)}</b></span><button id="givenReset">Korrigieren</button></div>
           <div class="back"><span>${rc < 0 ? 'Fehlt noch' : 'Rückgeld'}</span><b>${eur(Math.abs(rc) / 100)}</b></div>
           ${parts.length ? `<div class="parts">${parts.join(' + ')}</div>` : ''}`;
-        $('#givenReset').onclick = () => { given = null; renderPOS(); };
+        $('#givenReset').onclick = () => { pushUndo(); given = null; renderPOS(); };
       } else ch.innerHTML = '';
     }
+    $('#undoBtn').disabled = !undoStack.length;
+    reflash();
   }
 
-  $('#clearBtn').onclick = () => { cart = {}; given = null; renderPOS(); };
+  // Leeren nur nach kurzer Rückfrage (und auch dann noch mit „Rückgängig“ zurückholbar)
+  $('#clearBtn').onclick = async () => {
+    const n = Object.values(cart).reduce((s, e) => s + e.qty, 0);
+    if (!n) return;
+    if (!await askConfirm('Bestellung leeren?', `${n} Artikel werden aus der Bestellung entfernt.`, 'Leeren', true)) return;
+    pushUndo(); cart = {}; given = null; renderPOS();
+  };
+  $('#undoBtn').onclick = undo;
+
+  // ---------- Rückfrage-Fenster ----------
+  function askConfirm(title, text, okLabel = 'OK', danger = false) {
+    return new Promise(resolve => {
+      const m = $('#confirmModal');
+      $('#cfTitle').textContent = title; $('#cfText').textContent = text;
+      const ok = $('#cfOk'); ok.textContent = okLabel; ok.classList.toggle('danger-btn', danger);
+      const done = v => { m.classList.remove('show'); ok.onclick = $('#cfCancel').onclick = m.onclick = null; resolve(v); };
+      ok.onclick = () => done(true);
+      $('#cfCancel').onclick = () => done(false);
+      m.onclick = e => { if (e.target === m) done(false); };
+      m.classList.add('show');
+    });
+  }
+
+  // ---------- Ausverkauft (lange drücken in der Kasse) ----------
+  async function toggleSoldOut(p) {
+    if (isSoldOut(p)) {
+      const byStock = !p.soldOut && stockOf(p) !== null;
+      const text = byStock ? 'Der Bestand ist aufgebraucht. Beim Freigeben wird das Mengenlimit entfernt – einen neuen Bestand kannst du in den Einstellungen eintragen.'
+                           : 'Das Produkt kann danach wieder verkauft werden.';
+      if (!await askConfirm(`${p.name} wieder verfügbar?`, text, 'Freigeben')) return;
+      p.soldOut = false; if (byStock) p.stock = null;
+    } else {
+      if (!await askConfirm(`${p.name} ausverkauft?`, 'Der Button wird gesperrt, bis du ihn wieder freigibst (nochmal lange drücken).', 'Ausverkauft', true)) return;
+      p.soldOut = true;
+      // schon im Warenkorb liegende Stück bleiben drin, damit die laufende Bestellung nicht verloren geht
+    }
+    saveProducts(); renderPOS(); if (typeof renderSettings === 'function' && $('#view-settings').classList.contains('active')) renderSettings();
+    toast(p.soldOut ? `${p.name}: ausverkauft` : `${p.name}: wieder verfügbar`);
+  }
+
+  // ---------- Extras auswählen ----------
+  function openExtras(p) {
+    const all = extrasOf(p), sel = new Set();
+    const m = $('#extrasModal');
+    $('#exTitle').textContent = p.name;
+    const draw = () => {
+      $('#exChips').innerHTML = all.map((x, i) =>
+        `<button class="chip${sel.has(i) ? ' on' : ''}" data-i="${i}">${sel.has(i) ? '✓ ' : ''}${esc(x.name)}${Number(x.price) ? `<small>${Number(x.price) > 0 ? '+' : ''}${eur(Number(x.price))}</small>` : '<small>&nbsp;</small>'}</button>`).join('');
+      $('#exChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { const i = Number(c.dataset.i); sel.has(i) ? sel.delete(i) : sel.add(i); draw(); });
+      const price = Number(p.price) + [...sel].reduce((s, i) => s + (Number(all[i].price) || 0), 0);
+      $('#exPrice').innerHTML = `Preis pro Stück: <b>${eur(price)}</b>${dep(p) ? ` + ${eur(dep(p))} Pfand` : ''}`;
+      $('#exAdd').textContent = sel.size ? 'Hinzufügen' : 'Ohne Extras hinzufügen';
+    };
+    const close = () => { m.classList.remove('show'); m.onclick = null; };
+    $('#exAdd').onclick = () => { close(); addToCart(p, [...sel].sort((a, b) => a - b)); };
+    $('#exCancel').onclick = close;
+    m.onclick = e => { if (e.target === m) close(); };
+    draw();
+    m.classList.add('show');
+  }
+
+  // ---------- Sichtbare Rückmeldung beim Antippen ----------
+  // Buttons, die beim Tippen neu gezeichnet werden, tragen data-fk – so leuchtet auch der neu gezeichnete Button auf.
+  let flashKey = null, flashAt = 0;
+  function playTap(el) { el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap'); }
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    flashKey = b.dataset.fk || null; flashAt = Date.now();
+    playTap(b);
+  }, true);
+  function reflash() {
+    if (!flashKey || Date.now() - flashAt > 400) return;
+    const el = document.querySelector(`[data-fk="${CSS.escape(flashKey)}"]`);
+    if (el && !el.classList.contains('tap')) playTap(el);
+  }
+  document.addEventListener('animationend', e => e.target.classList && e.target.classList.remove('tap'));
 
   // ---------- Ziffernblock für den gegebenen Betrag ----------
   let npText = '';
@@ -641,7 +865,7 @@
   }
   function closeNumpad() { $('#numpadModal').classList.remove('show'); }
   document.querySelectorAll('#numpadModal [data-k]').forEach(b => b.onclick = () => npKey(b.dataset.k));
-  $('#npOk').onclick = () => { const v = npValue(); if (v === null) return; given = v; closeNumpad(); renderPOS(); };
+  $('#npOk').onclick = () => { const v = npValue(); if (v === null) return; pushUndo(); given = v; closeNumpad(); renderPOS(); };
   $('#npClose').onclick = closeNumpad;
   $('#numpadModal').onclick = e => { if (e.target.id === 'numpadModal') closeNumpad(); }; // Tipp neben die Tastatur schließt sie
   // Am Laptop geht es auch mit der echten Tastatur
@@ -663,17 +887,32 @@
       const total = cartTotal();
       orders.push({ kind: 'pfand', no: 'R' + Date.now(), prefix: settings.prefix || '', time: new Date().toISOString(), lines, total });
       LS.set('orders', orders);
-      cart = {}; given = null; renderPOS();
+      cart = {}; given = null; undoStack = []; renderPOS();
       toast(`${eur(-total)} Pfand ausgezahlt – kein Bon`);
       return;
     }
     const order = { no: nextNo, prefix: settings.prefix || '', time: new Date().toISOString(), lines, total: cartTotal() };
     orders.push(order); LS.set('orders', orders);
     nextNo++; LS.set('nextNo', nextNo);
-    cart = {}; given = null;
+    const nowOut = adjustStock(lines, -1);
+    cart = {}; given = null; undoStack = [];
     renderPOS();
     printOrder(order);
+    if (nowOut.length) setTimeout(() => toast(`${nowOut.join(', ')} jetzt ausverkauft`), 1900);
   };
+
+  // Bestand nach Verkauf (-1) bzw. Storno (+1) anpassen; gibt die Namen zurück, die dadurch ausverkauft sind
+  function adjustStock(lines, dir) {
+    const out = [];
+    lines.forEach(l => {
+      if (l.auto) return;
+      const p = byId(l.id); if (!p || stockOf(p) === null) return;
+      p.stock = Math.max(0, stockOf(p) + dir * l.qty);
+      if (dir < 0 && p.stock === 0 && !out.includes(p.name)) out.push(p.name);
+    });
+    saveProducts();
+    return out;
+  }
 
   $('#reprintBtn').onclick = () => {
     const last = orders.filter(o => !isPfandOnly(o)).pop();
@@ -694,7 +933,8 @@
       body += `<div class="r-cat" style="font-size:${fs}px">${esc(g)}</div>`;
       order.lines.filter(l => l.cat === g).forEach(l => {
         body += `<div class="r-line" style="font-size:${fl}px"><span class="q">${l.qty}×</span><span class="n">${esc(l.name)}</span>` +
-                (settings.showPrices ? `<span class="s" style="font-size:${fs}px">${eur(l.price * l.qty)}</span>` : '') + `</div>`;
+                (settings.showPrices ? `<span class="s" style="font-size:${fs}px">${eur(l.price * l.qty)}</span>` : '') + `</div>` +
+                (l.extras || []).map(x => `<div class="r-extra" style="font-size:${fs + 1}px">${esc(x)}</div>`).join('');
       });
     });
     return `<div class="r-copy" style="font-size:${fs}px">
@@ -730,6 +970,9 @@
     setTimeout(() => window.print(), 50);
   }
 
+  // „Burger (+ Käse, ohne Zwiebeln)“ – für Bestellliste und CSV
+  const lineLabel = l => l.name + ((l.extras || []).length ? ` (${l.extras.join(', ')})` : '');
+
   // ---------- Statistik ----------
   function renderStats() {
     const rev = orders.reduce((s, o) => s + o.total, 0);
@@ -748,7 +991,7 @@
     const recent = orders.slice(-30).reverse();
     $('#orderRows').innerHTML = recent.length ? recent.map(o => {
       const t = new Date(o.time).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-      return `<tr><td>${esc(fmtNo(o))}</td><td>${t}</td><td>${o.lines.map(l => l.qty + '× ' + esc(l.name)).join(', ')}</td><td class="num">${eur(o.total)}</td>
+      return `<tr><td>${esc(fmtNo(o))}</td><td>${t}</td><td>${o.lines.map(l => l.qty + '× ' + esc(lineLabel(l))).join(', ')}</td><td class="num">${eur(o.total)}</td>
               <td>${isPfandOnly(o) ? '' : `<button class="icon-btn" title="Erneut drucken" data-no="${o.no}">🖨</button>`}<button class="icon-btn danger" title="Stornieren" data-del="${o.no}">✕</button></td></tr>`;
     }).join('') : '<tr><td colspan="5" class="hint">Noch keine Bestellungen.</td></tr>';
     document.querySelectorAll('#orderRows [data-no]').forEach(b => b.onclick = () => printOrder(orders.find(o => o.no == b.dataset.no), true));
@@ -757,7 +1000,9 @@
       const what = isPfandOnly(o) ? `Pfand-Rückgabe von ${new Date(o.time).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr` : `Bestellung Nr. ${fmtNo(o)}`;
       if (!await askPin(`PIN für Storno: ${what}`)) return;
       if (!confirm(`${what} stornieren? Sie wird aus der Statistik entfernt.`)) return;
-      orders = orders.filter(o => o.no != b.dataset.del); LS.set('orders', orders); renderStats();
+      orders = orders.filter(o => o.no != b.dataset.del); LS.set('orders', orders);
+      adjustStock(o.lines, +1); // stornierte Ware zählt wieder zum Bestand
+      renderStats(); renderPOS();
     });
   }
 
@@ -808,7 +1053,7 @@
     rows.push(['ALLE BESTELLUNGEN']);
     rows.push(['Kasse', 'Nr', 'Datum', 'Uhrzeit', 'Produkt', 'Kategorie', 'Menge', 'Einzelpreis €', 'Summe €']);
     orders.forEach(o => { const d = new Date(o.time);
-      o.lines.forEach(l => rows.push([o.prefix || '', fmtNo(o), d.toLocaleDateString('de-DE'), d.toLocaleTimeString('de-DE'), l.name, l.cat, l.qty,
+      o.lines.forEach(l => rows.push([o.prefix || '', fmtNo(o), d.toLocaleDateString('de-DE'), d.toLocaleTimeString('de-DE'), lineLabel(l), l.cat, l.qty,
         num(l.price), num(l.price * l.qty)])); });
     const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
     const kasse = settings.prefix ? `kasse-${settings.prefix}-` : '';
@@ -842,11 +1087,16 @@
         <td><select data-f="cat">${catOptions(p.cat)}</select></td>
         <td><input type="number" step="0.10" data-f="price" value="${p.price}" style="text-align:right"></td>
         <td><input type="number" step="0.50" min="0" data-f="deposit" value="${dep(p)}" style="text-align:right"></td>
+        <td><input type="number" step="1" min="0" data-f="stock" value="${stockOf(p) === null ? '' : stockOf(p)}" placeholder="∞" style="text-align:right"></td>
+        <td><button class="secondary" data-extras style="padding:7px 10px;white-space:nowrap">${extrasOf(p).length ? `Extras (${extrasOf(p).length})` : '+ Extras'}</button></td>
+        <td style="text-align:center"><input type="checkbox" data-f="soldOut" ${p.soldOut ? 'checked' : ''} style="width:22px;height:22px"></td>
         <td><input type="color" data-f="color" value="${p.color || '#555555'}"></td>
         <td style="white-space:nowrap"><button class="icon-btn" data-m="-1" title="Nach oben">↑</button><button class="icon-btn" data-m="1" title="Nach unten">↓</button><button class="icon-btn danger" data-x title="Löschen">✕</button></td>`;
       tr.querySelectorAll('input, select').forEach(inp => inp.onchange = () => {
         const f = inp.dataset.f;
-        p[f] = (f === 'price' || f === 'deposit') ? (parseFloat(String(inp.value).replace(',', '.')) || 0) : inp.value.trim();
+        if (f === 'soldOut') p.soldOut = inp.checked;
+        else if (f === 'stock') { const v = String(inp.value).trim(); p.stock = v === '' ? null : Math.max(0, Math.floor(Number(v)) || 0); inp.value = p.stock === null ? '' : p.stock; }
+        else p[f] = (f === 'price' || f === 'deposit') ? (parseFloat(String(inp.value).replace(',', '.')) || 0) : inp.value.trim();
         // Getränke bekommen automatisch 1 € Pfand, wenn noch keiner eingetragen ist
         if (f === 'cat' && DRINK_CATS.includes(p.cat) && !dep(p)) { p.deposit = 1; tr.querySelector('[data-f="deposit"]').value = 1; }
         saveProducts(); renderPreview(); if (f === 'cat') applyBtnScale();
@@ -856,6 +1106,7 @@
         [products[i], products[j]] = [products[j], products[i]]; saveProducts(); renderSettings();
       });
       tr.querySelector('[data-x]').onclick = () => { if (confirm(`„${p.name}“ löschen?`)) { products.splice(i, 1); saveProducts(); renderSettings(); } };
+      tr.querySelector('[data-extras]').onclick = () => editExtras(p);
       tb.appendChild(tr);
     });
 
@@ -865,6 +1116,33 @@
     $('#sHeadLogo').value = settings.headLogo;
     $('#sPrefix').value = settings.prefix || ''; $('#sPin').value = settings.pin || '';
     renderPreview(); applyBtnScale();
+  }
+
+  // ---------- Extras eines Produkts bearbeiten ----------
+  function editExtras(p) {
+    const m = $('#exEditModal');
+    let rows = (Array.isArray(p.extras) ? p.extras : []).map(x => ({ name: x.name || '', price: Number(x.price) || 0 }));
+    $('#eeTitle').textContent = `Extras für „${p.name}“`;
+    const draw = () => {
+      $('#eeRows').innerHTML = rows.length ? rows.map((x, i) => `<div class="ex-row">
+          <input type="text" data-i="${i}" data-k="name" value="${esc(x.name)}" placeholder="z. B. + Käse">
+          <input type="number" step="0.10" data-i="${i}" data-k="price" value="${x.price}" title="Aufpreis in €">
+          <button class="icon-btn danger" data-del="${i}" title="Entfernen">✕</button></div>`).join('')
+        : '<p class="hint" style="margin:0 0 10px">Noch keine Extras.</p>';
+      $('#eeRows').querySelectorAll('input').forEach(inp => inp.oninput = () => {
+        const x = rows[Number(inp.dataset.i)];
+        if (inp.dataset.k === 'name') x.name = inp.value; else x.price = parseFloat(String(inp.value).replace(',', '.')) || 0;
+      });
+      $('#eeRows').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { rows.splice(Number(b.dataset.del), 1); draw(); });
+    };
+    $('#eeAdd').onclick = () => { rows.push({ name: '', price: 0 }); draw(); const ins = $('#eeRows').querySelectorAll('input[data-k="name"]'); ins[ins.length - 1].focus(); };
+    $('#eeDone').onclick = () => {
+      p.extras = rows.filter(x => x.name.trim()).map(x => ({ name: x.name.trim(), price: Math.round(x.price * 100) / 100 }));
+      saveProducts(); m.classList.remove('show'); renderSettings();
+      cart = {}; given = null; undoStack = []; // geänderte Extras: offenen Warenkorb neu beginnen
+    };
+    draw();
+    m.classList.add('show');
   }
 
   // Vorschau: Beispielbestellung aus den echten Produkten (je Kategorie das erste Produkt)

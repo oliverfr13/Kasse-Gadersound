@@ -51,9 +51,12 @@ Links liegen die **Produkt-Buttons**, nach Kategorien sortiert (Essen, Süßspei
 
 | Aktion | So geht's |
 |---|---|
-| Produkt hinzufügen | Produkt-Button antippen (mehrmals tippen = mehrere Stück) |
+| Produkt hinzufügen | Produkt-Button antippen (mehrmals tippen = mehrere Stück). Der Button leuchtet beim Antippen kurz hell auf, so sieht man, dass der Tipp angekommen ist |
+| Extras wählen | Bei Produkten mit Extras (z. B. Burger) öffnet sich beim Antippen ein Fenster: Extras wie „+ Käse“ oder „ohne Zwiebeln“ antippen, dann **„Hinzufügen“**. Jede Variante steht als eigene Zeile in der Bestellung und mit ihren Extras auf dem Bon |
 | Menge ändern | In der Bestellung mit **−** und **+** |
-| Bestellung leeren | Button **„Leeren“** oben in der Bestellung |
+| Letzten Schritt zurücknehmen | **„↶ Rückgängig“** oben in der Bestellung. Nimmt den letzten Tipp zurück (Produkt, Menge, gegebener Betrag, auch das Leeren) |
+| Bestellung leeren | Button **„Leeren“** oben in der Bestellung, danach kurze Rückfrage |
+| Produkt ausverkauft melden | Produkt-Button **lange gedrückt halten** und bestätigen. Der Button wird grau mit „AUSVERKAUFT“. Nochmal lange drücken gibt ihn wieder frei |
 | Kassieren & drucken | **„Bezahlt & Bon drucken“** |
 | Bon nochmal drucken | **„Letzten Bon nochmal drucken“**, z. B. bei Papierstau |
 
@@ -109,6 +112,9 @@ Wahlweise werden pro Bestellung **zwei Bons** gedruckt, beschriftet mit „Kunde
 | **Kategorie** | Dropdown: **Essen**, **Süßspeisen**, **Alkoholische Getränke**, **Nichtalkoholische Getränke**, **Merchandise** oder **Pfand**. Die Kategorien erscheinen in der Kasse und auf dem Bon immer in dieser Reihenfolge |
 | **Preis €** | Verkaufspreis. Negative Preise sind erlaubt, z. B. `-1` für „Pfand zurück“ |
 | **Pfand €** | Wird pro Stück automatisch dazugerechnet (`0` = kein Pfand) |
+| **Bestand** | Verfügbare Menge, z. B. `40`. Wird bei jedem Verkauf heruntergezählt und bei einem Storno wieder hochgezählt. Der Button zeigt „noch X“ (rot ab 5 Stück). Bei 0 ist das Produkt automatisch ausverkauft; mehr als vorhanden lässt sich nicht bestellen. Leer = unbegrenzt |
+| **Extras** | Öffnet ein Fenster zum Anlegen von Extras mit Aufpreis, z. B. „+ Käse“ 0,50 € oder „ohne Zwiebeln“ 0 € |
+| **Ausverk.** | Haken = ausverkauft, das Produkt ist in der Kasse gesperrt |
 | **Farbe** | Farbe des Buttons |
 | **↑ ↓** | Reihenfolge ändern |
 | **✕** | Produkt löschen |
