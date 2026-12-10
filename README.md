@@ -51,6 +51,8 @@ Links liegen die **Produkt-Buttons**, nach Kategorien sortiert (Essen, Süßspei
 
 | Aktion | So geht's |
 |---|---|
+| Kategorie wählen | In der schmalen **Kategorie-Leiste** oben eine Kategorie antippen, dann sind nur deren Produkte zu sehen. **„Alle“** zeigt wieder alles. Eine kleine Zahl am Reiter zeigt, wie viele Artikel dieser Kategorie in der Bestellung liegen. Die Auswahl merkt sich jedes Gerät |
+| Kategorie wechseln durch Wischen | Über den Produkten **nach links wischen** = nächste Kategorie, **nach rechts wischen** = vorherige (Reihenfolge wie in der Leiste) |
 | Produkt hinzufügen | Produkt-Button antippen (mehrmals tippen = mehrere Stück). Der Button leuchtet beim Antippen kurz hell auf, so sieht man, dass der Tipp angekommen ist |
 | Extras wählen | Bei Produkten mit Extras (z. B. Burger) öffnet sich beim Antippen ein Fenster: Extras wie „+ Käse“ oder „ohne Zwiebeln“ antippen, dann **„Hinzufügen“**. Jede Variante steht als eigene Zeile in der Bestellung und mit ihren Extras auf dem Bon |
 | Menge ändern | In der Bestellung mit **−** und **+** |
