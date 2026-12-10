@@ -41,6 +41,7 @@
   .warn.show { display: flex; }
   .warn span { flex: 1; }
   .warn button { background: #5c4400; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; }
+  .warn button.warn-close { background: none; color: #5c4400; font-size: 20px; line-height: 1; padding: 6px 8px; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; place-items: center; z-index: 10; }
   .modal.show { display: grid; }
   .mbox { background: #fff; border-radius: 16px; padding: 22px; width: min(340px, 90vw); }
@@ -211,7 +212,7 @@
       <button data-view="settings">Einstellungen</button>
     </nav>
   </header>
-  <div class="warn" id="exportWarn"><span id="exportWarnText"></span><button id="exportWarnBtn">Jetzt sichern (CSV)</button></div>
+  <div class="warn" id="exportWarn"><span id="exportWarnText"></span><button id="exportWarnBtn">Jetzt sichern (CSV)</button><button class="warn-close" id="exportWarnClose" title="Für 1 Stunde ausblenden" aria-label="Für 1 Stunde ausblenden">✕</button></div>
 
   <!-- Kasse -->
   <section class="view active" id="view-pos">
@@ -455,19 +456,34 @@
   }
 
   // ---------- Export-Warnung ----------
-  const WARN_HOURS = 6;
+  // Die Warnung erscheint erst, wenn die Kasse seit dem letzten Sichern insgesamt 5 Stunden benutzt wurde
+  // (gezählt wird nur die Zeit, in der die Kasse offen und sichtbar ist – nicht die Nacht, in der das Tablet aus ist).
+  // Mit ✕ lässt sie sich für 1 Stunde ausblenden.
+  const WARN_USAGE_HOURS = 5;
+  const SNOOZE_HOURS = 1;
+  const USAGE_TICK_MS = 60e3;
   function checkExportWarn() {
     const last = LS.get('lastExport', 0);
     const open = orders.filter(o => new Date(o.time).getTime() > last);
     const box = $('#exportWarn');
-    if (!open.length) { box.classList.remove('show'); return; }
+    const due = open.length > 0
+      && LS.get('usageMs', 0) >= WARN_USAGE_HOURS * 3600e3
+      && Date.now() >= LS.get('warnSnoozeUntil', 0);
+    box.classList.toggle('show', due);
+    if (!due) return;
     const first = new Date(open[0].time);
-    const old = Date.now() - first.getTime() > WARN_HOURS * 3600e3 || first.toDateString() !== new Date().toDateString();
-    box.classList.toggle('show', old);
-    if (old) $('#exportWarnText').textContent =
+    $('#exportWarnText').textContent =
       `⚠ ${open.length} Bestellung${open.length === 1 ? '' : 'en'} seit ${first.toLocaleDateString('de-DE')} ${first.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr noch nicht gesichert.`;
   }
-  setInterval(checkExportWarn, 60e3);
+  // Nutzungszeit seit dem letzten Sichern mitzählen (nur solange die Kasse sichtbar ist)
+  setInterval(() => {
+    if (document.visibilityState === 'visible') LS.set('usageMs', LS.get('usageMs', 0) + USAGE_TICK_MS);
+    checkExportWarn();
+  }, USAGE_TICK_MS);
+  $('#exportWarnClose').onclick = () => {
+    LS.set('warnSnoozeUntil', Date.now() + SNOOZE_HOURS * 3600e3);
+    checkExportWarn();
+  };
 
   // ---------- Navigation ----------
   document.querySelectorAll('header nav button').forEach(b => b.onclick = async () => {
@@ -797,7 +813,7 @@
     const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
     const kasse = settings.prefix ? `kasse-${settings.prefix}-` : '';
     download(csv, `verkaeufe-${kasse}${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
-    LS.set('lastExport', Date.now()); checkExportWarn();
+    LS.set('lastExport', Date.now()); LS.set('usageMs', 0); LS.set('warnSnoozeUntil', 0); checkExportWarn();
     toast('CSV gespeichert');
   }
   $('#exportBtn').onclick = exportCSV;

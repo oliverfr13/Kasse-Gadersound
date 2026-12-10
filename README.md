@@ -294,7 +294,11 @@ Unter **Statistik → „Als CSV exportieren (Excel)“** entsteht eine Datei, d
 
 ### Erinnerung an die Sicherung
 
-Gibt es Bestellungen, die **seit über 6 Stunden** oder seit einem früheren Tag noch nicht exportiert wurden, erscheint oben ein **gelber Warnbalken** mit dem Button **„Jetzt sichern (CSV)“**.
+Gibt es noch nicht gesicherte Bestellungen und wurde die Kasse seit dem letzten CSV-Export **insgesamt 5 Stunden benutzt**, erscheint oben ein **gelber Warnbalken** mit dem Button **„Jetzt sichern (CSV)“**.
+
+- Gezählt wird nur die Zeit, in der die Kasse **offen und sichtbar** ist. Die Nacht, in der das Tablet aus ist, zählt nicht mit.
+- Mit dem **✕** rechts im Balken verschwindet die Meldung für **1 Stunde** und kommt danach wieder, solange nicht gesichert wurde.
+- Nach dem Sichern beginnt die Zählung wieder bei 0.
 
 ---
 
